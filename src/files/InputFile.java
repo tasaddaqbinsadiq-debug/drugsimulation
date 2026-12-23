@@ -1,6 +1,7 @@
 package files;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 public class InputFile {
@@ -45,13 +46,17 @@ public class InputFile {
     public static InputFile read(File file) throws IOException {
         InputFile data = new InputFile();
 
-        try (LineNumberReader reader = new LineNumberReader(new FileReader(file))) {
+        try (LineNumberReader reader = new LineNumberReader(new FileReader(file, StandardCharsets.UTF_8))) {
             while (true) {
                 String line = reader.readLine();
 
                 if (line == null) {
                     break;
                 }
+                if (reader.getLineNumber() == 1 && line.startsWith("\uFEFF")) {
+                    line = line.substring(1);
+                }
+
                 if (line.trim().isEmpty()) {
                     continue;
                 }
@@ -83,7 +88,7 @@ public class InputFile {
     }
 
     public void save(File file) throws IOException {
-        try (FileWriter writer = new FileWriter(file)) {
+        try (FileWriter writer = new FileWriter(file, StandardCharsets.UTF_8)) {
             writer.write(toString());
         }
     }

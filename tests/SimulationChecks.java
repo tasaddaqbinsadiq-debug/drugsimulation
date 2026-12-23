@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 
 import files.InputFile;
 import model.Settings;
@@ -78,6 +79,34 @@ public class SimulationChecks {
         }
     }
 
+    private static void checkSettingsFile() throws IOException {
+        File file = File.createTempFile("hospital", ".txt");
+
+        try {
+            String text = example("bolus").input.toString().replace("Example A", "Café");
+            Files.writeString(file.toPath(), "\uFEFF" + text);
+            Settings settings = new Settings(InputFile.read(file));
+
+            check(settings.medicine.equals("Café"), "UTF-8 medicine name");
+            settings.input.save(file);
+            check(Files.readString(file.toPath()).equals(text), "Settings round trip");
+        } finally {
+            Files.deleteIfExists(file.toPath());
+        }
+    }
+
+    private static void checkComparisonLimit() throws IOException {
+        Settings settings = example("bolus");
+        settings.method = "RK45";
+        settings.step = 0.000001;
+        Study study = new Study(settings);
+        String methods = study.compare(0);
+
+        check(methods.contains("Euler: Sample limit exceeded"), "Skip oversized Euler run");
+        check(methods.contains("RK4: Sample limit exceeded"), "Skip oversized RK4 run");
+        check(methods.contains("RK45 ") && !methods.contains("RK45:"), "Keep RK45 result");
+    }
+
     private static void expectInvalid(String field, String value) throws IOException {
         InputFile source = InputFile.read(new File("inputs/bolus.txt"));
         InputFile edited = new InputFile();
@@ -103,6 +132,8 @@ public class SimulationChecks {
         checkSolvers();
         checkInfusion();
         checkPopulation();
+        checkSettingsFile();
+        checkComparisonLimit();
 
         expectInvalid("E0", null);
         expectInvalid("clearance", "");

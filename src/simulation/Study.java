@@ -16,17 +16,20 @@ public class Study {
     public String search;
     private static final int MAX_SAMPLES = 1000000;
 
-    public Study(Settings s) {
-        settings = s;
-        double step;
+    private double minimumSamples(String method) {
+        double step = settings.step;
 
-        if (s.method.equals("RK45")) {
-            step = s.maxStep;
-        } else {
-            step = s.step;
+        if (method.equals("RK45")) {
+            step = settings.maxStep;
         }
 
-        if (Math.max(s.doses, s.endTime() / step) * s.count() > MAX_SAMPLES) {
+        return Math.max(settings.doses, settings.endTime() / step);
+    }
+
+    public Study(Settings s) {
+        settings = s;
+
+        if (minimumSamples(s.method) * s.count() > MAX_SAMPLES) {
             throw new IllegalArgumentException("Over 1,000,000 samples. Try a shorter run.");
         }
 
@@ -53,6 +56,10 @@ public class Study {
     }
 
     private Metrics simulate(Patient p, String method, double dose, int limit) {
+        if (minimumSamples(method) > limit) {
+            throw new IllegalArgumentException("Sample limit exceeded. Increase the step or shorten the run.");
+        }
+
         Simulation simulation = new Simulation(settings, p, method, limit);
 
         return new Metrics(settings, p, simulation.run(dose), dose);

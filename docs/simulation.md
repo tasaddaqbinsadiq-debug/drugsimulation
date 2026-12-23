@@ -4,7 +4,7 @@
 
 ## From inputs to graphs
 
-A settings file contains one `key=value` pair per line. Start with [bolus.txt](../inputs/bolus.txt) and keep every field filled, including fields used only by other modes. A zero is a value. An empty field fails validation.
+Save settings as UTF-8. The reader accepts files with or without a byte order mark (BOM). Each file contains one `key=value` pair per line. Start with [bolus.txt](../inputs/bolus.txt) and keep every field filled, including fields used only by other modes. A zero is a value. An empty field fails validation.
 
 | Tab | Settings | Units or constraints |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Limits and troubleshooting
 
-- The main study allows up to one million stored samples. Reduce the number of patients or shorten the run if the limit is reached.
+- The main study allows up to one million stored samples across all patients. Reduce the number of patients or shorten the run if the limit is reached. The Methods tab checks each alternative solver separately. If a comparison is too large, the selected run stays available.
 - A half-life estimate needs five suitable final samples and a negative log-concentration slope. A longer follow-up may help if the estimate is unavailable.
 - Smaller steps can reduce numerical error but increase the number of samples. Compare results with the analytical reference in **Methods**.
 - The examples assume simplified compartment models. A dose ranking describes only the configured virtual experiment.
