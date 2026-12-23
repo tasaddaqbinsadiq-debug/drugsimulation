@@ -1,0 +1,19 @@
+# Java build output
+/bin/
+/build/
+/out/
+*.class
+hs_err_pid*
+replay_pid*
+
+# Local workspaces and operating system files
+.metadata/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Simulator exports
+Results/
+Results_*/
